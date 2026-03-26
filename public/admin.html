@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de QRs Dinámicos</title>
+    <style>
+        body { font-family: sans-serif; padding: 40px; }
+        .box { max-width: 400px; margin: auto; border: 1px solid #ddd; padding: 20px; border-radius: 8px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Generar Lote de QRs</h2>
+        <input type="number" id="cantidad" value="10" placeholder="Cantidad (ej: 50)">
+        <input type="text" id="dominio" value="http://localhost:3000" placeholder="Dominio base">
+        <button onclick="generate()">Generar Imágenes y Registros</button>
+        <div id="status"></div>
+    </div>
+
+    <script>
+        async function generate() {
+            const cantidad = document.getElementById('cantidad').value;
+            const dominio = document.getElementById('dominio').value;
+            const status = document.getElementById('status');
+            status.textContent = "Generando...";
+            
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cantidad, dominio })
+                });
+                const res = await response.json();
+                status.textContent = res.message + " Revisa la carpeta public/qrs/";
+            } catch (e) {
+                status.textContent = "Error: " + e.message;
+            }
+        }
+    </script>
+</body>
+</html>

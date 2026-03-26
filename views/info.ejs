@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información del Equipo - <%= item.qr_id %></title>
+    <style>
+        body { font-family: sans-serif; background: #eef2f7; padding: 20px; }
+        .card { max-width: 400px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #007bff; }
+        h1 { color: #007bff; margin-top: 0; }
+        .detail { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .label { font-weight: bold; color: #555; display: block; font-size: 0.9rem; }
+        .value { font-size: 1.1rem; color: #111; }
+        .status { text-align: center; margin-top: 20px; color: #28a745; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Datos del Equipo</h1>
+        <div class="detail">
+            <span class="label">ID de Registro</span>
+            <span class="value"><%= item.qr_id %></span>
+        </div>
+        <div class="detail">
+            <span class="label">Marca</span>
+            <span class="value"><%= item.marca %></span>
+        </div>
+        <div class="detail">
+            <span class="label">Modelo</span>
+            <span class="value"><%= item.modelo %></span>
+        </div>
+        <div class="detail">
+            <span class="label">Número de Serie</span>
+            <span class="value"><%= item.serie %></span>
+        </div>
+        <div class="detail">
+            <span class="label">Juzgado</span>
+            <span class="value"><%= item.juzgado %></span>
+        </div>
+        <div class="status">✓ Equipo Registrado</div>
+    </div>
+</body>
+</html>

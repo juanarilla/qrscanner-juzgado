@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Equipos - QR Dinámico</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { font-size: 1.5rem; color: #333; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+        button:hover { background: #0056b3; }
+        .message { margin-top: 15px; padding: 10px; border-radius: 4px; display: none; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Asignar Información a QR</h1>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="qr_id">Número de QR (Vacíos)</label>
+                <select id="qr_id" name="qr_id" required>
+                    <option value="">Cargando IDs...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="marca">Marca</label>
+                <input type="text" id="marca" name="marca" required placeholder="Ej: HP, Dell, Cisco">
+            </div>
+            <div class="form-group">
+                <label for="modelo">Modelo</label>
+                <input type="text" id="modelo" name="modelo" required placeholder="Ej: Latitude 5420">
+            </div>
+            <div class="form-group">
+                <label for="serie">Nº de Serie</label>
+                <input type="text" id="serie" name="serie" required placeholder="S/N: 12345ABC">
+            </div>
+            <div class="form-group">
+                <label for="juzgado">Juzgado</label>
+                <input type="text" id="juzgado" name="juzgado" required placeholder="Ej: Juzgado de Paz Nº 1">
+            </div>
+            <button type="submit">Guardar Registro</button>
+        </form>
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        // Cargar QRs vacíos al iniciar
+        async function loadEmptyQRs() {
+            const select = document.getElementById('qr_id');
+            try {
+                const response = await fetch('/api/empty-qrs');
+                const qrs = await response.json();
+                select.innerHTML = '<option value="">Seleccione un ID</option>';
+                qrs.forEach(qr => {
+                    const option = document.createElement('option');
+                    option.value = qr.qr_id;
+                    option.textContent = qr.qr_id;
+                    select.appendChild(option);
+                });
+            } catch (err) {
+                console.error("Error cargando QRs:", err);
+            }
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                qr_id: document.getElementById('qr_id').value,
+                marca: document.getElementById('marca').value,
+                modelo: document.getElementById('modelo').value,
+                serie: document.getElementById('serie').value,
+                juzgado: document.getElementById('juzgado').value
+            };
+
+            const msgDiv = document.getElementById('message');
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                const result = await response.json();
+                
+                msgDiv.style.display = 'block';
+                if (response.ok) {
+                    msgDiv.className = 'message success';
+                    msgDiv.textContent = result.message;
+                    document.getElementById('registerForm').reset();
+                    loadEmptyQRs(); // Recargar lista
+                } else {
+                    msgDiv.className = 'message error';
+                    msgDiv.textContent = result.error;
+                }
+            } catch (err) {
+                msgDiv.style.display = 'block';
+                msgDiv.className = 'message error';
+                msgDiv.textContent = "Error al conectar con el servidor.";
+            }
+        });
+
+        loadEmptyQRs();
+    </script>
+</body>
+</html>

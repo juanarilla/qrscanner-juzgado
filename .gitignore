@@ -1,0 +1,5 @@
+node_modules/
+public/qrs/*.png
+.env
+*.db
+*.db-journal
